@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Pizza Party</title>
+<meta name="description" content="Stretch, sauce, cheese, top, bake, slice and eat your own vegan pizza!">
+<meta name="theme-color" content="#d94436">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pizza">
+<style>
+:root{
+  --bg:#fff4e3; --card:#ffffff; --ink:#4a2f22; --ink-soft:#8b6a55;
+  --brand:#d94436; --brand-dark:#b5342a; --accent:#4e9f5a; --accent-dark:#3c8047;
+  --soft:#ffe0cf; --line:#f2d9c4; --danger:#e5484d; --radius:20px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+[hidden]{display:none !important;}
+html,body{margin:0; padding:0;}
+body{
+  font-family:ui-rounded,"Segoe UI Rounded","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink);
+  height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column;
+  touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  overflow-x:hidden;
+  padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);
+}
+header{
+  display:flex; align-items:center; gap:10px;
+  padding:calc(8px + env(safe-area-inset-top)) 14px 6px;
+  background:var(--bg); z-index:10; flex:none;
+}
+header h1{font-size:22px; margin:0; flex:1; text-align:center; white-space:nowrap;}
+.icon-btn{
+  width:48px; height:48px; border-radius:16px; border:2px solid var(--line);
+  background:var(--card); font-size:22px; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; flex:none; color:var(--ink);
+}
+.icon-btn:active{transform:scale(.93);}
+.spacer48{width:48px; flex:none;}
+.steps{display:flex; justify-content:center; gap:12px; padding:0 0 2px; flex:none;}
+.step{font-size:19px; opacity:.28; transition:all .25s; transform:scale(.9);}
+.step.on{opacity:1; transform:scale(1.35);}
+main{flex:1; min-height:0; display:flex; flex-direction:column; width:100%; max-width:520px; margin:0 auto; overflow:hidden;}
+.screen{display:none; flex-direction:column; padding:0 16px; flex:1; min-height:0;}
+.screen.active{display:flex;}
+.scr-body{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; padding:4px 0 8px;}
+.scr-body:last-child{padding-bottom:calc(18px + env(safe-area-inset-bottom));}
+.scr-foot{flex:none; width:100%; display:flex; flex-direction:column; align-items:center; gap:10px; padding:8px 0 calc(14px + env(safe-area-inset-bottom));}
+h2{font-size:22px; margin:2px 0 0; text-align:center;}
+.sub{font-size:15px; color:var(--ink-soft); margin:0; text-align:center;}
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  border:none; border-radius:18px; padding:16px 24px; font-size:20px; font-weight:700;
+  font-family:inherit; color:var(--ink); background:var(--card); cursor:pointer;
+  box-shadow:0 4px 0 rgba(90,50,20,.15); min-height:58px; text-decoration:none;
+}
+.btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(90,50,20,.15);}
+.btn:disabled{opacity:.45; pointer-events:none;}
+.btn-primary{background:var(--brand); color:#fff; box-shadow:0 4px 0 var(--brand-dark);}
+.btn-go{background:var(--accent); color:#fff; box-shadow:0 4px 0 var(--accent-dark);}
+.btn-soft{border:2px solid var(--line);}
+.btn-danger{background:var(--danger); color:#fff; box-shadow:0 4px 0 #b8383c;}
+.btn-big{font-size:22px; padding:16px 26px; width:100%;}
+.btn-row{display:flex; gap:12px; width:100%; justify-content:center; flex-wrap:wrap;}
+.btn-row .btn{flex:1; min-width:140px;}
+/* home */
+.hero{font-size:84px; line-height:1; margin-top:8px; animation:bob 2.6s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-12px) rotate(5deg);}}
+.count-line{font-size:17px; color:var(--ink-soft); min-height:22px; margin:0;}
+.home-btns{display:flex; flex-direction:column; gap:14px; width:100%; max-width:340px; margin-top:6px;}
+.vegan-badge{
+  display:inline-flex; align-items:center; gap:6px; background:#e7f6e9; color:#2f6b3c;
+  border-radius:999px; padding:6px 14px; font-size:14px; font-weight:800;
+}
+/* dough */
+.dough-zone{
+  position:relative; display:flex; align-items:center; justify-content:center;
+  width:100%; height:clamp(160px, calc(100dvh - 470px), 260px); flex:none;
+}
+.bench{
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+  width:min(88vw,380px); height:26px; border-radius:14px; background:#c9a077;
+  box-shadow:0 6px 0 rgba(90,50,20,.18);
+}
+.flour{position:absolute; bottom:22px; left:50%; transform:translateX(-50%); width:min(80vw,340px); height:12px; border-radius:50%; background:rgba(255,255,255,.75); filter:blur(3px);}
+.dough-btn{background:none; border:none; padding:0; cursor:pointer; font-family:inherit; position:absolute; bottom:18px; left:50%; transform:translateX(-50%);}
+.dough{
+  width:150px; height:150px; border-radius:50%;
+  background:radial-gradient(circle at 36% 30%, #fbeed2, #e6cfa4);
+  box-shadow:0 8px 0 rgba(90,50,20,.16), inset 0 -8px 12px rgba(150,110,60,.18);
+  display:flex; align-items:center; justify-content:center; font-size:34px;
+  transition:width .35s cubic-bezier(.3,1.5,.5,1), height .35s cubic-bezier(.3,1.5,.5,1), border-radius .35s;
+}
+.dough.squish{animation:squish .3s ease;}
+@keyframes squish{0%{transform:scaleY(1);}40%{transform:scaleY(.78) scaleX(1.1);}100%{transform:scaleY(1);}}
+.pin{position:absolute; top:-6px; left:50%; font-size:52px; pointer-events:none; transform:translateX(-50%) rotate(-12deg); transition:transform .12s; z-index:3;}
+.pin.roll{animation:rollpin .34s ease;}
+@keyframes rollpin{0%{transform:translateX(-110%) rotate(-30deg);}50%{transform:translateX(-50%) rotate(0deg) translateY(14px);}100%{transform:translateX(10%) rotate(30deg);}}
+#doughMsg{min-height:24px; font-weight:700; font-size:18px; text-align:center;}
+/* canvas */
+.canvas-wrap{width:min(92vw,440px); width:clamp(200px, calc(100dvh - var(--chrome,470px)), min(92vw,440px)); aspect-ratio:1/1; position:relative; flex:none;}
+#slot-sauce,#slot-cheese,#slot-toppings{--chrome:462px;}
+#slot-ready{--chrome:428px;}
+#slot-eat{--chrome:360px;}
+.canvas-wrap canvas{
+  width:100%; height:100%; display:block; border-radius:50%; touch-action:none;
+  background:
+    radial-gradient(circle at 50% 50%, #fdf3e3 0%, #fdf3e3 99%, rgba(0,0,0,0) 100%);
+  box-shadow:0 7px 0 rgba(90,50,20,.13);
+}
+.plate{position:absolute; inset:-4%; border-radius:50%; background:#f6e2c8; z-index:-1;}
+.steamer{position:absolute; top:-4px; left:0; right:0; display:flex; justify-content:center; gap:26px; pointer-events:none;}
+.steam{width:16px; height:44px; border-radius:10px; background:rgba(255,255,255,.9); filter:blur(7px); animation:steamUp 2.2s ease-in infinite; opacity:0;}
+.steam:nth-child(2){animation-delay:.7s;}
+.steam:nth-child(3){animation-delay:1.3s;}
+@keyframes steamUp{0%{opacity:0; transform:translateY(18px) scaleX(1);}30%{opacity:.9;}100%{opacity:0; transform:translateY(-52px) scaleX(1.6);}}
+/* pickers */
+.chips{display:flex; gap:10px; overflow-x:auto; width:100%; padding:4px 2px 6px; scrollbar-width:none; flex:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{
+  flex:none; width:78px; display:flex; flex-direction:column; align-items:center; gap:2px;
+  border:3px solid var(--line); border-radius:16px; background:var(--card);
+  padding:7px 4px 6px; font-family:inherit; font-size:11.5px; font-weight:700; color:var(--ink); cursor:pointer;
+  line-height:1.2;
+}
+.chip .big{font-size:28px; line-height:1.15;}
+.chip .swatch{width:30px; height:30px; border-radius:50%; border:2px solid rgba(0,0,0,.12);}
+.chip.sel{border-color:var(--brand); background:var(--soft); transform:scale(1.05);}
+.tools{display:flex; gap:10px; justify-content:center; width:100%; flex-wrap:wrap;}
+.tools .btn{padding:8px 14px; min-height:44px; font-size:15px; box-shadow:0 3px 0 rgba(90,50,20,.12);}
+.hint{font-size:14px; color:var(--ink-soft); min-height:18px; margin:0; text-align:center;}
+/* oven */
+.oven{width:min(80vw,340px); width:clamp(190px, calc(100dvh - 430px), min(80vw,340px)); background:#6b5647; border-radius:26px; padding:16px 16px 12px; box-shadow:0 8px 0 rgba(60,40,20,.25); flex:none;}
+.oven-top{display:flex; justify-content:center; gap:14px; margin-bottom:10px;}
+.knob{width:16px; height:16px; border-radius:50%; background:#c9b8a5; box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);}
+.oven-window{background:#221a13; border:6px solid #4a3a2e; border-radius:16px; overflow:hidden; position:relative; padding:8px;}
+.oven-window .canvas-wrap{width:100%; --chrome:0px;}
+.oven-window .canvas-wrap canvas{background:radial-gradient(circle at 50% 50%, #4a3524 0%, #4a3524 99%, rgba(0,0,0,0) 100%); box-shadow:none;}
+.glow{position:absolute; inset:0; background:radial-gradient(circle at 50% 80%, rgba(255,150,40,.5), rgba(255,120,20,0) 70%); opacity:0; transition:opacity .8s; pointer-events:none;}
+.oven.hot .glow{opacity:1;}
+.oven-handle{height:10px; border-radius:8px; background:#c9b8a5; margin-top:12px;}
+.bake-progress{width:min(80vw,340px); height:16px; border-radius:10px; background:#f4e2cc; overflow:hidden; flex:none;}
+.bake-progress div{height:100%; width:0%; background:linear-gradient(90deg,#ffc46b,#d94436); transition:width .2s linear; border-radius:10px;}
+/* gallery */
+.gal-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; width:100%;}
+.ph{border:none; padding:0; background:none; cursor:pointer; display:flex; flex-direction:column; gap:4px; font-family:inherit;}
+.ph img{width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:18px; box-shadow:0 3px 0 rgba(90,50,20,.15);}
+.ph span{font-size:13px; color:var(--ink-soft); text-align:center;}
+.empty{text-align:center; color:var(--ink-soft); font-size:18px; padding:40px 10px;}
+/* modal */
+.modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(60,35,20,.5); z-index:80; padding:20px;}
+.modal.open{display:flex;}
+.modal-card{background:#fff; border-radius:24px; padding:22px; max-width:420px; width:100%; display:flex; flex-direction:column; gap:14px; max-height:86vh; overflow:auto;}
+.modal-card h3{margin:0; font-size:22px; text-align:center;}
+.modal-card p{margin:0; font-size:17px; line-height:1.45;}
+.modal-card img{width:100%; border-radius:16px;}
+.ios-step{display:flex; align-items:center; gap:12px; background:var(--soft); border-radius:14px; padding:10px 14px; font-size:16px; font-weight:600;}
+.ios-step .n{flex:none; width:30px; height:30px; border-radius:50%; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800;}
+/* done */
+.celebrate{font-size:78px; animation:bounceIn .6s ease;}
+@keyframes bounceIn{0%{transform:scale(0);}60%{transform:scale(1.15);}100%{transform:scale(1);}}
+.name-card{
+  background:var(--card); border:3px dashed var(--line); border-radius:20px;
+  padding:14px 18px; text-align:center; width:100%; max-width:360px;
+}
+.name-card .lab{font-size:13px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:1px;}
+.name-card .nm{font-size:21px; font-weight:800; margin-top:4px;}
+/* toast + fx */
+#toast{
+  position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px);
+  background:var(--ink); color:#fff; padding:12px 22px; border-radius:16px; font-size:17px; font-weight:700;
+  opacity:0; transition:all .25s; z-index:90; pointer-events:none; white-space:nowrap; max-width:90vw;
+}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+.confetti{position:fixed; top:-20px; width:11px; height:15px; border-radius:3px; z-index:70; pointer-events:none; animation:confFall 2.3s ease-in forwards;}
+@keyframes confFall{to{transform:translate(var(--dx),108vh) rotate(740deg);}}
+.crumb{position:fixed; width:9px; height:9px; border-radius:50%; z-index:70; pointer-events:none; animation:crumbFall .8s ease-in forwards;}
+@keyframes crumbFall{to{transform:translate(var(--dx),130px); opacity:0;}}
+.fly{position:fixed; z-index:60; font-size:34px; pointer-events:none; transition:transform .6s cubic-bezier(.4,-0.2,.6,1), opacity .6s; will-change:transform;}
+</style>
+</head>
+<body>
+<header>
+  <button class="icon-btn" id="backBtn" hidden aria-label="Back">←</button>
+  <div class="spacer48" id="backSpacer"></div>
+  <h1>🍕 Pizza Party</h1>
+  <button class="icon-btn" id="soundBtn" aria-label="Sound on or off">🔊</button>
+</header>
+<div class="steps" id="steps" hidden>
+  <span class="step" data-s="0">🫓</span><span class="step" data-s="1">🥫</span><span class="step" data-s="2">🧀</span><span class="step" data-s="3">🍍</span><span class="step" data-s="4">🔥</span><span class="step" data-s="5">😋</span>
+</div>
+<main>
+
+<section class="screen" id="scr-home">
+  <div class="scr-body">
+    <div class="hero">🍕</div>
+    <h2>Hi Amy!</h2>
+    <p class="sub">Let's make a yummy pizza!</p>
+    <span class="vegan-badge">🌱 100% plant-based</span>
+    <p class="count-line" id="countLine"></p>
+    <div class="home-btns">
+      <button class="btn btn-primary btn-big" id="startBtn">🫓 Make a pizza!</button>
+      <button class="btn btn-soft" id="galleryBtn">📷 My pizza photos</button>
+      <button class="btn btn-soft" id="installBtn" hidden>📲 Add to phone</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="scr-dough">
+  <div class="scr-body">
+    <h2>Stretch the dough</h2>
+    <p class="sub">Tap the dough to roll it flat!</p>
+    <div class="dough-zone">
+      <div class="bench"></div>
+      <div class="flour"></div>
+      <button class="dough-btn" id="doughBtn" aria-label="Roll the dough">
+        <span class="pin" id="pin" hidden>🥖</span>
+        <span class="dough" id="doughEl">😊</span>
+      </button>
+    </div>
+    <p id="doughMsg"></p>
+    <p class="sub">Pick your crust:</p>
+    <div class="chips" id="crustChips"></div>
+  </div>
+  <div class="scr-foot">
+    <button class="btn btn-go btn-big" id="doughNext" disabled>Next: sauce! 🥫</button>
+  </div>
+</section>
+
+<section class="screen" id="scr-sauce">
+  <div class="scr-body">
+    <h2>Spread the sauce</h2>
+    <p class="sub">Pick a sauce, then swirl it around</p>
+    <div class="chips" id="sauceChips"></div>
+    <div class="canvas-wrap" id="slot-sauce"><div class="plate"></div></div>
+    <div class="tools">
+      <button class="btn btn-soft" id="sauceAll">🥄 Cover it all</button>
+      <button class="btn btn-soft" id="sauceClear">🧽 Wipe</button>
+    </div>
+  </div>
+  <div class="scr-foot">
+    <button class="btn btn-go btn-big" id="sauceNext" disabled>Next: cheese! 🧀</button>
+  </div>
+</section>
+
+<section class="screen" id="scr-cheese">
+  <div class="scr-body">
+    <h2>Vegan cheese!</h2>
+    <p class="sub">Rub your finger over the pizza to sprinkle</p>
+    <div class="chips" id="cheeseChips"></div>
+    <div class="canvas-wrap" id="slot-cheese"><div class="plate"></div></div>
+    <div class="tools">
+      <button class="btn btn-soft" id="cheeseLots">🧀 Extra cheesy!</button>
+      <button class="btn btn-soft" id="cheeseClear">🧽 Wipe</button>
+    </div>
+  </div>
+  <div class="scr-foot">
+    <button class="btn btn-go btn-big" id="cheeseNext">Next: toppings! 🍍</button>
+  </div>
+</section>
+
+<section class="screen" id="scr-toppings">
+  <div class="scr-body">
+    <h2>Add toppings</h2>
+    <p class="sub" id="topSub">Pick a topping, then tap your pizza</p>
+    <div class="chips" id="topChips"></div>
+    <div class="canvas-wrap" id="slot-toppings"><div class="plate"></div></div>
+    <div class="tools">
+      <button class="btn btn-soft" id="undoTop">↩️ Undo</button>
+      <button class="btn btn-soft" id="clearTops">🧽 Take off</button>
+    </div>
+  </div>
+  <div class="scr-foot">
+    <button class="btn btn-go btn-big" id="topNext">Next: bake it! 🔥</button>
+  </div>
+</section>
+
+<section class="screen" id="scr-bake">
+  <div class="scr-body">
+    <h2>Into the oven!</h2>
+    <p class="sub" id="bakeSub">Press the button to bake</p>
+    <div class="oven" id="oven">
+      <div class="oven-top"><span class="knob"></span><span class="knob"></span><span class="knob"></span></div>
+      <div class="oven-window">
+        <div class="canvas-wrap" id="slot-bake"></div>
+        <div class="glow"></div>
+      </div>
+      <div class="oven-handle"></div>
+    </div>
+    <div class="bake-progress"><div id="bakeBar"></div></div>
+  </div>
+  <div class="scr-foot">
+    <button class="btn btn-primary btn-big" id="bakeBtn">🔥 Bake!</button>
+  </div>
+</section>
+
+<section class="screen" id="scr-ready">
+  <div class="scr-body">
+    <h2>Ta-daaa! 🎉</h2>
+    <p class="sub">Swipe across the pizza to slice it</p>
+    <div class="canvas-wrap" id="slot-ready">
+      <div class="plate"></div>
+      <div class="steamer"><span class="steam"></span><span class="steam"></span><span class="steam"></span></div>
+    </div>
+    <p class="hint" id="sliceHint"></p>
+    <div class="tools">
+      <button class="btn btn-soft" id="slice8">🍕 Cut into 8</button>
+      <button class="btn btn-soft" id="undoCut">↩️ Undo cut</button>
+      <button class="btn btn-soft" id="savePhotoBtn">📸 Save photo</button>
+    </div>
+  </div>
+  <div class="scr-foot">
+    <button class="btn btn-go btn-big" id="eatBtn">😋 Eat it!</button>
+  </div>
+</section>
+
+<section class="screen" id="scr-eat">
+  <div class="scr-body">
+    <h2>Munch munch!</h2>
+    <p class="sub">Tap a slice to eat it</p>
+    <div class="canvas-wrap" id="slot-eat"><div class="plate"></div></div>
+  </div>
+  <div class="scr-foot">
+    <button class="btn btn-soft" id="eatDone">All done!</button>
+  </div>
+</section>
+
+<section class="screen" id="scr-done">
+  <div class="scr-body">
+    <div class="celebrate" id="doneEmoji">🎉</div>
+    <h2 id="doneTitle">Yummy!</h2>
+    <p class="sub" id="doneSub">That was a great pizza!</p>
+    <div class="name-card">
+      <div class="lab">Your pizza was</div>
+      <div class="nm" id="pizzaName">The Classic</div>
+    </div>
+    <div class="home-btns">
+      <button class="btn btn-primary btn-big" id="againBtn">🍕 Make another!</button>
+      <button class="btn btn-soft" id="donePhotos">📷 My pizza photos</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="scr-gallery">
+  <div class="scr-body">
+    <h2>My pizza photos</h2>
+    <div class="gal-grid" id="galGrid"></div>
+    <div class="empty" id="galEmpty" hidden>No pizza photos yet!<br>Bake a pizza to make one 🍕</div>
+  </div>
+</section>
+
+</main>
+
+<div class="modal" id="restartModal">
+  <div class="modal-card">
+    <h3>Start over?</h3>
+    <p style="text-align:center">Your pizza will disappear!</p>
+    <button class="btn btn-primary" id="restartNo">Keep making it 🍕</button>
+    <button class="btn btn-soft" id="restartYes">Start over</button>
+  </div>
+</div>
+
+<div class="modal" id="iosModal">
+  <div class="modal-card">
+    <h3>Add to your phone</h3>
+    <div class="ios-step"><span class="n">1</span><span>Tap the <b>Share</b> button <svg width="20" height="24" viewBox="0 0 20 24" style="vertical-align:middle"><path d="M10 1l4 4h-3v9h-2V5H6l4-4zM3 9h4v2H5v10h10V11h-2V9h4v14H3V9z" fill="#2b7de9"/></svg> in Safari</span></div>
+    <div class="ios-step"><span class="n">2</span><span>Scroll down and tap <b>Add to Home Screen</b> ➕</span></div>
+    <div class="ios-step"><span class="n">3</span><span>Tap <b>Add</b> — all done! 🎉</span></div>
+    <button class="btn btn-primary" id="iosClose">OK!</button>
+  </div>
+</div>
+
+<div class="modal" id="viewerModal">
+  <div class="modal-card">
+    <img id="viewerImg" alt="Saved pizza">
+    <p class="sub" id="viewerDate"></p>
+    <div class="btn-row">
+      <a class="btn btn-soft" id="viewerDl" download>⬇️ Save</a>
+      <button class="btn btn-danger" id="viewerDel">🗑️ Delete</button>
+    </div>
+    <button class="btn btn-soft" id="viewerClose">Close</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+/* ---------- helpers ---------- */
+var $ = function(s){ return document.querySelector(s); };
+function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+function rndFrom(seed){ var x = Math.sin(seed*9973.7)*10000; return x - Math.floor(x); }
+function mixC2(c1,c2,t){ return [0,1,2].map(function(i){ return Math.round(c1[i] + (c2[i]-c1[i])*t); }); }
+function rgbStr(c){ return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+var CONFETTI_COLORS = ['#ff5d8f','#22b8cf','#ffd43b','#845ef7','#51cf66','#ff922b'];
+function roundRectPath(ctx,x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+/* ---------- audio (tiny synth, no files) ---------- */
+var AC = null;
+var soundOn = localStorage.getItem('pizza-sound') !== 'off';
+function ac(){
+  if(!soundOn) return null;
+  try{
+    if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if(AC.state === 'suspended') AC.resume();
+    return AC;
+  }catch(e){ return null; }
+}
+function tone(freq,dur,type,vol,slide){
+  var c = ac(); if(!c) return;
+  var o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, c.currentTime);
+  if(slide) o.frequency.exponentialRampToValueAtTime(slide, c.currentTime + dur);
+  g.gain.setValueAtTime(vol || 0.15, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime + dur + 0.05);
+}
+function noiseBurst(dur,vol,freq,type){
+  var c = ac(); if(!c) return;
+  var n = Math.floor(c.sampleRate * dur);
+  var buf = c.createBuffer(1, n, c.sampleRate);
+  var d = buf.getChannelData(0);
+  for(var i=0;i<n;i++) d[i] = (Math.random()*2-1) * (1 - i/n);
+  var src = c.createBufferSource(); src.buffer = buf;
+  var f = c.createBiquadFilter(); f.type = type || 'lowpass'; f.frequency.value = freq || 1500;
+  var g = c.createGain(); g.gain.value = vol || 0.25;
+  src.connect(f); f.connect(g); g.connect(c.destination);
+  src.start();
+}
+var snd = {
+  pop: function(){ tone(420,0.12,'sine',0.2,880); },
+  plop: function(){ tone(300,0.14,'sine',0.22,110); },
+  blip: function(){ tone(660,0.08,'triangle',0.12,990); },
+  squish: function(){ noiseBurst(0.14,0.16,700,'lowpass'); tone(180,0.12,'sine',0.08,90); },
+  swish: function(){ noiseBurst(0.16,0.09,800,'lowpass'); },
+  shake: function(){ noiseBurst(0.05,0.1,5000,'highpass'); },
+  cut: function(){ noiseBurst(0.12,0.12,3000,'highpass'); tone(900,0.1,'sawtooth',0.05,1600); },
+  crunch: function(){ noiseBurst(0.16,0.38,1100,'lowpass'); tone(160,0.1,'square',0.05,80); },
+  sizzle: function(){ noiseBurst(0.7,0.05,6000,'highpass'); },
+  ding: function(){ tone(1319,0.7,'triangle',0.18); setTimeout(function(){ tone(1760,0.9,'triangle',0.16); },130); },
+  tada: function(){ [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){ tone(f,0.35,'triangle',0.16); }, i*110); }); }
+};
+$('#soundBtn').textContent = soundOn ? '🔊' : '🔇';
+$('#soundBtn').addEventListener('click', function(){
+  soundOn = !soundOn;
+  localStorage.setItem('pizza-sound', soundOn ? 'on' : 'off');
+  $('#soundBtn').textContent = soundOn ? '🔊' : '🔇';
+  if(soundOn) snd.blip();
+});
+
+/* ---------- pizza state ---------- */
+var CX = 500, CY = 500, R = 432;
+var CRUSTS = [
+  { k:'thin',    label:'Thin',    emoji:'✨', w:46 },
+  { k:'classic', label:'Classic', emoji:'🫓', w:74 },
+  { k:'thick',   label:'Thick',   emoji:'🍞', w:108 }
+];
+var SAUCES = [
+  { k:'tomato', label:'Tomato',      col:'#c33a26', hi:'#e05b3f', emoji:'🍅' },
+  { k:'bbq',    label:'Smoky BBQ',   col:'#7a3a1e', hi:'#9c5230', emoji:'🔥' },
+  { k:'garlic', label:'Garlic herb', col:'#f0e2c0', hi:'#fbf3dd', emoji:'🧄' },
+  { k:'pesto',  label:'Basil pesto', col:'#4a7a35', hi:'#699b4c', emoji:'🌿' }
+];
+var CHEESES = [
+  { k:'mozz',   label:'Vegan mozzarella', col:'#fbf1cf', edge:'#e6d5a4', emoji:'🧀' },
+  { k:'ched',   label:'Vegan cheddar',    col:'#f6c46a', edge:'#dda44a', emoji:'🧡' },
+  { k:'parm',   label:'Vegan parmesan',   col:'#fdfaf0', edge:'#ddd6c2', emoji:'🌾' }
+];
+var TOPPINGS = [
+  { k:'pineapple', label:'Pineapple',  emoji:'🍍' },
+  { k:'bean',      label:'Black beans',emoji:'🫘' },
+  { k:'mushroom',  label:'Mushroom',   emoji:'🍄' },
+  { k:'capsicum',  label:'Capsicum',   emoji:'🫑' },
+  { k:'olive',     label:'Olives',     emoji:'🫒' },
+  { k:'tomato',    label:'Tomato',     emoji:'🍅' },
+  { k:'corn',      label:'Sweetcorn',  emoji:'🌽' },
+  { k:'onion',     label:'Red onion',  emoji:'🧅' },
+  { k:'pepperoni', label:'Veg pepperoni', emoji:'🔴' },
+  { k:'broccoli',  label:'Broccoli',   emoji:'🥦' },
+  { k:'jalapeno',  label:'Jalapeño',   emoji:'🌶️' },
+  { k:'basil',     label:'Basil',      emoji:'🌿' },
+  { k:'pretzel',   label:'Pretzel bits', emoji:'🥨' }
+];
+var S = null;
+function resetPizza(){
+  S = {
+    crust:'classic', rolls:0,
+    sauce:'tomato', sauceStrokes:[],
+    cheeseKind:'mozz', cheese:[],
+    toppings:[],
+    bake:0, cuts:[], wedges:null,
+    saved:false
+  };
+}
+resetPizza();
+function crustW(){
+  for(var i=0;i<CRUSTS.length;i++) if(CRUSTS[i].k === S.crust) return CRUSTS[i].w;
+  return 74;
+}
+function innerR(){ return R - crustW(); }
+function sauceDef(){ for(var i=0;i<SAUCES.length;i++) if(SAUCES[i].k === S.sauce) return SAUCES[i]; return SAUCES[0]; }
+function cheeseDef(k){ for(var i=0;i<CHEESES.length;i++) if(CHEESES[i].k === k) return CHEESES[i]; return CHEESES[0]; }
+
+/* ---------- drawing ---------- */
+var mainC = document.createElement('canvas');
+mainC.width = 1000; mainC.height = 1000;
+var mainCtx = mainC.getContext('2d');
+
+function crustColors(p){
+  var raw = [240,222,180], gold = [214,158,80], dark = [140,84,38], base;
+  if(p <= 1) base = mixC2(raw, gold, p);
+  else base = mixC2(gold, dark, Math.min(1,(p-1)*2));
+  return {
+    base: rgbStr(base),
+    edge: rgbStr(mixC2(base,[110,60,25],0.35)),
+    hi: rgbStr(mixC2(base,[255,246,224],0.45))
+  };
+}
+function clipInner(ctx){
+  ctx.beginPath();
+  ctx.arc(CX,CY,innerR()+2,0,Math.PI*2);
+  ctx.clip();
+}
+function drawBase(ctx){
+  var p = S.bake;
+  var c = crustColors(p);
+  /* outer crust */
+  ctx.save();
+  ctx.fillStyle = c.base;
+  ctx.beginPath(); ctx.arc(CX,CY,R,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = c.edge; ctx.lineWidth = 12;
+  ctx.beginPath(); ctx.arc(CX,CY,R-6,0,Math.PI*2); ctx.stroke();
+  /* puffy bubbles on the crust ring */
+  var n = 26, rr = R - crustW()/2;
+  for(var i=0;i<n;i++){
+    var a = i/n*Math.PI*2;
+    var jitter = rndFrom(i+1)*0.10;
+    var bx = CX + Math.cos(a+jitter)*rr, by = CY + Math.sin(a+jitter)*rr;
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = c.hi;
+    ctx.beginPath();
+    ctx.arc(bx, by, crustW()*(0.22 + rndFrom(i+9)*0.16), 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  /* toasty spots on the crust when baked */
+  if(p > 0.45){
+    ctx.globalAlpha = Math.min(0.65,(p-0.45));
+    ctx.fillStyle = '#8a4c1e';
+    for(var j=0;j<22;j++){
+      var aa = rndFrom(j*3+2)*Math.PI*2;
+      var rrr = rr + (rndFrom(j*5+4)-0.5)*crustW()*0.55;
+      ctx.beginPath();
+      ctx.ellipse(CX+Math.cos(aa)*rrr, CY+Math.sin(aa)*rrr, 16+rndFrom(j+3)*14, 11+rndFrom(j+7)*9, aa, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  /* inner flat part slightly paler */
+  ctx.fillStyle = rgbStr(mixC2([250,236,203], [206,150,74], Math.min(1,p)));
+  ctx.beginPath(); ctx.arc(CX,CY,innerR()+3,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function drawSauce(ctx){
+  if(!S.sauceStrokes.length) return;
+  var d = sauceDef();
+  ctx.save();
+  clipInner(ctx);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  var passes = [[d.col, 128, 1], [d.hi, 74, 0.55]];
+  for(var p=0;p<passes.length;p++){
+    ctx.globalAlpha = passes[p][2];
+    ctx.strokeStyle = passes[p][0];
+    ctx.lineWidth = passes[p][1];
+    ctx.beginPath();
+    for(var i=0;i<S.sauceStrokes.length;i++){
+      var st = S.sauceStrokes[i];
+      if(!st.length) continue;
+      ctx.moveTo(st[0].x, st[0].y);
+      if(st.length === 1){ ctx.lineTo(st[0].x+0.1, st[0].y); continue; }
+      for(var j=1;j<st.length-1;j++){
+        var mx = (st[j].x + st[j+1].x)/2, my = (st[j].y + st[j+1].y)/2;
+        ctx.quadraticCurveTo(st[j].x, st[j].y, mx, my);
+      }
+      ctx.lineTo(st[st.length-1].x, st[st.length-1].y);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+function drawCheese(ctx){
+  if(!S.cheese.length) return;
+  var m = clamp(S.bake, 0, 1);
+  ctx.save();
+  clipInner(ctx);
+  for(var i=0;i<S.cheese.length;i++){
+    var sh = S.cheese[i];
+    var d = cheeseDef(sh.k);
+    var w = sh.w * (1 + m*0.75);
+    var h = sh.h * (1 + m*1.9);
+    ctx.save();
+    ctx.translate(sh.x, sh.y);
+    ctx.rotate(sh.rot * (1 - m*0.3));
+    ctx.globalAlpha = 0.86 + m*0.12;
+    ctx.fillStyle = d.col;
+    roundRectPath(ctx, -w/2, -h/2, w, h, m > 0.25 ? h/2 : 5);
+    ctx.fill();
+    if(m < 0.5){
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = d.edge;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  /* golden bubbles once melted */
+  if(m > 0.55){
+    ctx.globalAlpha = (m - 0.55) * 1.1;
+    ctx.fillStyle = '#d99a45';
+    for(var b=0;b<16;b++){
+      var a = rndFrom(b*7+11)*Math.PI*2;
+      var rr = rndFrom(b*11+3) * innerR() * 0.88;
+      ctx.beginPath();
+      ctx.arc(CX+Math.cos(a)*rr, CY+Math.sin(a)*rr, 10 + rndFrom(b+5)*13, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+function drawOneTopping(ctx, t){
+  var v = rndFrom(t.seed);
+  ctx.save();
+  ctx.translate(t.x, t.y);
+  ctx.rotate(t.rot);
+  ctx.scale(t.s, t.s);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if(t.k === 'pineapple'){
+    ctx.fillStyle = '#f7c93f'; ctx.strokeStyle = '#d19a1c'; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-30,22); ctx.lineTo(0,-30); ctx.lineTo(30,22);
+    ctx.quadraticCurveTo(0,34,-30,22); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(200,145,20,.6)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-16,10); ctx.lineTo(16,10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-8,-8); ctx.lineTo(9,-8); ctx.stroke();
+  } else if(t.k === 'bean'){
+    ctx.fillStyle = '#2a2320'; ctx.strokeStyle = '#4a3d36'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0,0,22,14,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.28)';
+    ctx.beginPath(); ctx.ellipse(-6,-4,8,4,-0.4,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#6d5c52'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-9,7); ctx.quadraticCurveTo(0,11,9,6); ctx.stroke();
+  } else if(t.k === 'mushroom'){
+    ctx.fillStyle = '#f0e4cd'; ctx.strokeStyle = '#c2ab8b'; ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-11,26); ctx.lineTo(-11,4);
+    ctx.arc(0,4,25,Math.PI,0,false);
+    ctx.lineTo(11,26); ctx.quadraticCurveTo(0,32,-11,26);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(160,135,100,.55)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-18,2); ctx.lineTo(-13,-8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(16,2); ctx.lineTo(12,-8); ctx.stroke();
+  } else if(t.k === 'capsicum'){
+    ctx.strokeStyle = v > 0.5 ? '#4c9b3f' : '#5aa84a'; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.ellipse(0,0,25,19,0,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0,0,25,19,0,Math.PI*1.1,Math.PI*1.7); ctx.stroke();
+  } else if(t.k === 'olive'){
+    ctx.fillStyle = '#3b3540';
+    ctx.beginPath(); ctx.arc(0,0,21,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#efe6d6';
+    ctx.beginPath(); ctx.arc(0,0,8.5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.2)';
+    ctx.beginPath(); ctx.arc(-7,-8,5,0,Math.PI*2); ctx.fill();
+  } else if(t.k === 'tomato'){
+    ctx.fillStyle = '#e0402f'; ctx.strokeStyle = '#b62d20'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0,0,23,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f5806f';
+    ctx.beginPath(); ctx.arc(0,0,13,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fde9d8';
+    for(var i=0;i<5;i++){
+      var a = i/5*Math.PI*2 + v;
+      ctx.beginPath(); ctx.ellipse(Math.cos(a)*8, Math.sin(a)*8, 3.5, 2.4, a, 0, Math.PI*2); ctx.fill();
+    }
+  } else if(t.k === 'corn'){
+    ctx.fillStyle = '#fbc73c'; ctx.strokeStyle = '#dda01c'; ctx.lineWidth = 2.5;
+    for(var c=0;c<3;c++){
+      var ang = (c/3)*Math.PI*2 + v*3;
+      ctx.save();
+      ctx.translate(Math.cos(ang)*13, Math.sin(ang)*13);
+      ctx.rotate(ang);
+      ctx.beginPath(); ctx.ellipse(0,0,11,8.5,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  } else if(t.k === 'onion'){
+    ctx.strokeStyle = '#b184c8'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(0,6,26,Math.PI*1.12,Math.PI*1.88); ctx.stroke();
+    ctx.strokeStyle = '#d8b8e6'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0,10,17,Math.PI*1.08,Math.PI*1.92); ctx.stroke();
+  } else if(t.k === 'pepperoni'){
+    ctx.fillStyle = '#c8402f'; ctx.strokeStyle = '#a02d21'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0,0,29,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#8d2a1e';
+    for(var p=0;p<6;p++){
+      var pa = rndFrom(t.seed*3+p)*Math.PI*2, pr = rndFrom(t.seed*5+p)*19;
+      ctx.beginPath(); ctx.arc(Math.cos(pa)*pr, Math.sin(pa)*pr, 3.5, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.18)';
+    ctx.beginPath(); ctx.arc(-10,-11,8,0,Math.PI*2); ctx.fill();
+  } else if(t.k === 'broccoli'){
+    ctx.strokeStyle = '#8fc07a'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(0,24); ctx.lineTo(0,4); ctx.stroke();
+    ctx.fillStyle = '#3f8b3a';
+    for(var b=0;b<5;b++){
+      var ba = Math.PI + (b/4)*Math.PI;
+      ctx.beginPath(); ctx.arc(Math.cos(ba)*14, Math.sin(ba)*13 - 2, 11, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = '#4fa347';
+    ctx.beginPath(); ctx.arc(0,-6,12,0,Math.PI*2); ctx.fill();
+  } else if(t.k === 'jalapeno'){
+    ctx.strokeStyle = '#3f8f3a'; ctx.lineWidth = 6;
+    ctx.fillStyle = '#e9f4dd';
+    ctx.beginPath(); ctx.arc(0,0,15,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f4e9a8';
+    for(var s2=0;s2<4;s2++){
+      var sa = s2/4*Math.PI*2 + v*2;
+      ctx.beginPath(); ctx.arc(Math.cos(sa)*6, Math.sin(sa)*6, 2.6, 0, Math.PI*2); ctx.fill();
+    }
+  } else if(t.k === 'basil'){
+    ctx.fillStyle = '#3e8b46'; ctx.strokeStyle = '#2e6b34'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-26,0);
+    ctx.quadraticCurveTo(0,-22,26,0);
+    ctx.quadraticCurveTo(0,22,-26,0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(220,245,220,.6)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-20,0); ctx.lineTo(20,0); ctx.stroke();
+  } else if(t.k === 'pretzel'){
+    ctx.strokeStyle = '#a9702f'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(-10,-2,11,Math.PI*0.6,Math.PI*2.1); ctx.stroke();
+    ctx.beginPath(); ctx.arc(10,-2,11,Math.PI*0.9,Math.PI*2.4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-16,10); ctx.quadraticCurveTo(0,22,16,10); ctx.stroke();
+    ctx.fillStyle = '#fffdf5';
+    ctx.beginPath(); ctx.arc(-3,-12,2.6,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(8,8,2.6,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawToppings(ctx){
+  if(!S.toppings.length) return;
+  ctx.save();
+  clipInner(ctx);
+  for(var i=0;i<S.toppings.length;i++) drawOneTopping(ctx, S.toppings[i]);
+  /* everything catches a little colour in the oven */
+  if(S.bake > 0.6){
+    ctx.globalAlpha = (S.bake - 0.6) * 0.35;
+    ctx.fillStyle = '#7a3f14';
+    for(var j=0;j<S.toppings.length;j++){
+      var t = S.toppings[j];
+      ctx.beginPath();
+      ctx.arc(t.x + (rndFrom(t.seed)-0.5)*20, t.y + (rndFrom(t.seed+2)-0.5)*20, 9, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+function drawWhole(ctx){
+  drawBase(ctx);
+  drawSauce(ctx);
+  drawCheese(ctx);
+  drawToppings(ctx);
+}
+/* wedges from cut angles */
+function boundaries(){
+  var bs = [];
+  for(var i=0;i<S.cuts.length;i++){
+    bs.push(S.cuts[i] % (Math.PI*2));
+    bs.push((S.cuts[i] + Math.PI) % (Math.PI*2));
+  }
+  bs.sort(function(a,b){ return a-b; });
+  return bs;
+}
+function buildWedges(){
+  var bs = boundaries();
+  if(!bs.length) return null;
+  var out = [];
+  for(var i=0;i<bs.length;i++){
+    var a0 = bs[i], a1 = bs[(i+1) % bs.length];
+    if(i === bs.length-1) a1 += Math.PI*2;
+    out.push({ a0:a0, a1:a1, eaten:false });
+  }
+  return out;
+}
+function clipWedge(ctx, a0, a1){
+  var gap = 0.014;
+  ctx.beginPath();
+  ctx.moveTo(CX,CY);
+  ctx.arc(CX,CY,R+4,a0+gap,a1-gap);
+  ctx.closePath();
+  ctx.clip();
+}
+function drawPizza(ctx){
+  var ws = S.wedges || buildWedges();
+  if(!ws){ drawWhole(ctx); return; }
+  for(var i=0;i<ws.length;i++){
+    if(ws[i].eaten) continue;
+    ctx.save();
+    clipWedge(ctx, ws[i].a0, ws[i].a1);
+    drawWhole(ctx);
+    ctx.restore();
+  }
+}
+var dragCut = null;
+function render(){
+  mainCtx.clearRect(0,0,1000,1000);
+  drawPizza(mainCtx);
+  if(dragCut){
+    mainCtx.save();
+    mainCtx.strokeStyle = 'rgba(255,255,255,.85)';
+    mainCtx.lineWidth = 10;
+    mainCtx.setLineDash([26,20]);
+    mainCtx.beginPath();
+    mainCtx.moveTo(CX - Math.cos(dragCut)*R, CY - Math.sin(dragCut)*R);
+    mainCtx.lineTo(CX + Math.cos(dragCut)*R, CY + Math.sin(dragCut)*R);
+    mainCtx.stroke();
+    mainCtx.restore();
+  }
+}
+
+/* ---------- canvas mounting + pointer input ---------- */
+var SLOTS = { sauce:'slot-sauce', cheese:'slot-cheese', toppings:'slot-toppings', bake:'slot-bake', ready:'slot-ready', eat:'slot-eat' };
+function mountCanvasFor(id){
+  var slotId = SLOTS[id];
+  if(!slotId) return;
+  var slot = document.getElementById(slotId);
+  slot.insertBefore(mainC, slot.firstChild);
+}
+function evtToLogical(e){
+  var r = mainC.getBoundingClientRect();
+  return {
+    x: clamp((e.clientX - r.left)/r.width*1000, 0, 999),
+    y: clamp((e.clientY - r.top)/r.height*1000, 0, 999)
+  };
+}
+function distC(p){ var dx = p.x-CX, dy = p.y-CY; return Math.sqrt(dx*dx+dy*dy); }
+var pointerDown = false, curStroke = null, lastEmit = 0, cutStart = null;
+mainC.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+mainC.addEventListener('pointerdown', function(e){
+  e.preventDefault();
+  pointerDown = true;
+  try{ mainC.setPointerCapture(e.pointerId); }catch(err){}
+  var p = evtToLogical(e);
+  if(current === 'sauce'){
+    curStroke = [];
+    S.sauceStrokes.push(curStroke);
+    addSauceAt(p);
+  } else if(current === 'cheese'){
+    addCheeseAt(p);
+  } else if(current === 'toppings'){
+    batch++;
+    addToppingAt(p);
+  } else if(current === 'ready'){
+    cutStart = p;
+  } else if(current === 'eat'){
+    eatAt(p);
+  }
+});
+mainC.addEventListener('pointermove', function(e){
+  if(!pointerDown) return;
+  var p = evtToLogical(e);
+  var now = Date.now();
+  if(current === 'sauce' && curStroke){
+    var lp = curStroke[curStroke.length-1];
+    if(!lp || (p.x-lp.x)*(p.x-lp.x) + (p.y-lp.y)*(p.y-lp.y) > 100) addSauceAt(p);
+  } else if(current === 'cheese'){
+    if(now - lastEmit > 45){ lastEmit = now; addCheeseAt(p); }
+  } else if(current === 'toppings'){
+    if(now - lastEmit > 110){ lastEmit = now; addToppingAt(p); }
+  } else if(current === 'ready' && cutStart){
+    var dx = p.x - cutStart.x, dy = p.y - cutStart.y;
+    if(dx*dx + dy*dy > 3600){
+      dragCut = Math.atan2(dy,dx);
+      render();
+    }
+  }
+});
+function endPointer(){
+  pointerDown = false;
+  curStroke = null;
+  if(current === 'ready'){
+    if(dragCut !== null && dragCut !== undefined) addCut(dragCut);
+    dragCut = null;
+    cutStart = null;
+    render();
+  }
+}
+mainC.addEventListener('pointerup', endPointer);
+mainC.addEventListener('pointercancel', endPointer);
+
+/* ---------- screens / navigation ---------- */
+var SCREEN_IDS = ['home','dough','sauce','cheese','toppings','bake','ready','eat','done','gallery'];
+var STEP_OF = { dough:0, sauce:1, cheese:2, toppings:3, bake:4, ready:5, eat:5 };
+var current = 'home';
+function show(id){
+  current = id;
+  SCREEN_IDS.forEach(function(s){
+    document.getElementById('scr-'+s).classList.toggle('active', s === id);
+  });
+  var making = STEP_OF[id] !== undefined;
+  $('#steps').hidden = !making;
+  if(making){
+    var steps = document.querySelectorAll('.step');
+    for(var i=0;i<steps.length;i++) steps[i].classList.toggle('on', Number(steps[i].getAttribute('data-s')) === STEP_OF[id]);
+  }
+  var showBack = id !== 'home';
+  $('#backBtn').hidden = !showBack;
+  $('#backSpacer').style.display = showBack ? 'none' : 'block';
+  mountCanvasFor(id);
+  onEnter(id);
+  var sb = document.querySelector('#scr-' + id + ' .scr-body');
+  if(sb) sb.scrollTop = 0;
+}
+function onEnter(id){
+  if(id === 'home'){ updateCountLine(); updateInstallBtn(); }
+  if(id === 'dough'){ renderDough(); }
+  if(id === 'sauce'){ updateSauceNext(); render(); }
+  if(id === 'cheese'){ render(); }
+  if(id === 'toppings'){ render(); }
+  if(id === 'bake'){ resetBake(); render(); }
+  if(id === 'ready'){ S.wedges = null; updateSliceHint(); render(); }
+  if(id === 'eat'){
+    if(!S.wedges){
+      if(!S.cuts.length) S.cuts = [0, Math.PI/4, Math.PI/2, Math.PI*3/4];
+      S.wedges = buildWedges();
+    }
+    render();
+  }
+  if(id === 'gallery'){ renderGallery(); }
+}
+$('#backBtn').addEventListener('click', function(){
+  snd.blip();
+  var order = ['dough','sauce','cheese','toppings','bake','ready','eat'];
+  var i = order.indexOf(current);
+  if(current === 'gallery' || current === 'done'){ show('home'); return; }
+  if(i > 0){ show(order[i-1]); return; }
+  $('#restartModal').classList.add('open');
+});
+$('#restartNo').addEventListener('click', function(){ $('#restartModal').classList.remove('open'); });
+$('#restartYes').addEventListener('click', function(){
+  $('#restartModal').classList.remove('open');
+  resetPizza(); show('home');
+});
+$('#startBtn').addEventListener('click', function(){
+  snd.pop();
+  resetPizza();
+  show('dough');
+});
+$('#galleryBtn').addEventListener('click', function(){ snd.blip(); show('gallery'); });
+
+/* ---------- dough screen ---------- */
+var ROLLS_NEEDED = 5;
+var DOUGH_MSGS = ['Squish!','Nice rolling!','Getting flatter!','Almost there!','Perfect base! 🫓'];
+function renderDough(){
+  var chips = $('#crustChips');
+  if(!chips.childNodes.length){
+    CRUSTS.forEach(function(c){
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.innerHTML = '<span class="big">' + c.emoji + '</span><span>' + c.label + '</span>';
+      b.addEventListener('click', function(){
+        S.crust = c.k; snd.blip(); renderDough();
+      });
+      b.setAttribute('data-k', c.k);
+      chips.appendChild(b);
+    });
+  }
+  var kids = chips.childNodes;
+  for(var i=0;i<kids.length;i++) kids[i].classList.toggle('sel', kids[i].getAttribute('data-k') === S.crust);
+  var el = $('#doughEl');
+  var t = S.rolls / ROLLS_NEEDED;
+  var size = 150 + t*115;
+  el.style.width = size + 'px';
+  el.style.height = (150 - t*96) + 'px';
+  el.style.borderRadius = '50%';
+  el.textContent = S.rolls >= ROLLS_NEEDED ? '😃' : '😊';
+  $('#doughMsg').textContent = S.rolls ? DOUGH_MSGS[Math.min(S.rolls,ROLLS_NEEDED)-1] : '';
+  $('#doughNext').disabled = S.rolls < ROLLS_NEEDED;
+  $('#pin').hidden = S.rolls >= ROLLS_NEEDED;
+}
+$('#doughBtn').addEventListener('click', function(){
+  if(S.rolls >= ROLLS_NEEDED){ snd.blip(); return; }
+  S.rolls++;
+  snd.squish();
+  var el = $('#doughEl'), pin = $('#pin');
+  el.classList.remove('squish'); void el.offsetWidth; el.classList.add('squish');
+  pin.classList.remove('roll'); void pin.offsetWidth; pin.classList.add('roll');
+  renderDough();
+  if(S.rolls === ROLLS_NEEDED){ setTimeout(function(){ snd.pop(); toast('Base ready! 🫓'); }, 300); }
+});
+$('#doughNext').addEventListener('click', function(){ snd.pop(); show('sauce'); });
+
+/* ---------- sauce screen ---------- */
+function buildSauceChips(){
+  var chips = $('#sauceChips');
+  SAUCES.forEach(function(s){
+    var b = document.createElement('button');
+    b.className = 'chip';
+    b.innerHTML = '<span class="swatch" style="background:' + s.col + '"></span><span>' + s.label + '</span>';
+    b.setAttribute('data-k', s.k);
+    b.addEventListener('click', function(){
+      S.sauce = s.k; snd.blip(); selChips('#sauceChips', s.k); render();
+    });
+    chips.appendChild(b);
+  });
+  selChips('#sauceChips', S.sauce);
+}
+function selChips(sel, k){
+  var kids = document.querySelector(sel).childNodes;
+  for(var i=0;i<kids.length;i++) kids[i].classList.toggle('sel', kids[i].getAttribute('data-k') === k);
+}
+var sauceSoundAt = 0;
+function addSauceAt(p){
+  if(distC(p) > innerR() + 30) return;
+  if(!curStroke){ curStroke = []; S.sauceStrokes.push(curStroke); }
+  curStroke.push(p);
+  var now = Date.now();
+  if(now - sauceSoundAt > 180){ sauceSoundAt = now; snd.swish(); }
+  render();
+  updateSauceNext();
+}
+function sauceCoverage(){
+  var n = 0;
+  for(var i=0;i<S.sauceStrokes.length;i++) n += S.sauceStrokes[i].length;
+  return n;
+}
+function updateSauceNext(){
+  $('#sauceNext').disabled = sauceCoverage() < 4;
+}
+$('#sauceAll').addEventListener('click', function(){
+  snd.swish();
+  var ri = innerR();
+  for(var ring=0; ring<4; ring++){
+    var rr = ri * (0.16 + ring*0.26);
+    var st = [];
+    for(var a=0; a<=Math.PI*2+0.3; a+=0.25) st.push({ x:CX+Math.cos(a)*rr, y:CY+Math.sin(a)*rr });
+    S.sauceStrokes.push(st);
+  }
+  S.sauceStrokes.push([{x:CX,y:CY}]);
+  curStroke = null;
+  render(); updateSauceNext();
+  toast('Sauced! 🥫');
+});
+$('#sauceClear').addEventListener('click', function(){
+  S.sauceStrokes = []; curStroke = null; snd.blip(); render(); updateSauceNext();
+});
+$('#sauceNext').addEventListener('click', function(){ snd.pop(); show('cheese'); });
+
+/* ---------- cheese screen ---------- */
+function buildCheeseChips(){
+  var chips = $('#cheeseChips');
+  CHEESES.forEach(function(c){
+    var b = document.createElement('button');
+    b.className = 'chip';
+    b.innerHTML = '<span class="swatch" style="background:' + c.col + '"></span><span>' + c.label + '</span>';
+    b.setAttribute('data-k', c.k);
+    b.addEventListener('click', function(){ S.cheeseKind = c.k; snd.blip(); selChips('#cheeseChips', c.k); });
+    chips.appendChild(b);
+  });
+  selChips('#cheeseChips', S.cheeseKind);
+}
+var cheeseSeed = 1;
+function pushShred(x,y){
+  var fine = S.cheeseKind === 'parm';
+  S.cheese.push({
+    k: S.cheeseKind, x:x, y:y,
+    rot: Math.random()*Math.PI,
+    w: fine ? 16 + Math.random()*10 : 34 + Math.random()*24,
+    h: fine ? 7 + Math.random()*4 : 11 + Math.random()*5,
+    seed: cheeseSeed++
+  });
+}
+function addCheeseAt(p){
+  if(distC(p) > innerR() - 10) return;
+  var n = 2 + Math.floor(Math.random()*3);
+  for(var i=0;i<n;i++){
+    var a = Math.random()*Math.PI*2, rr = Math.random()*52;
+    var x = p.x + Math.cos(a)*rr, y = p.y + Math.sin(a)*rr;
+    if(Math.sqrt((x-CX)*(x-CX)+(y-CY)*(y-CY)) < innerR()-6) pushShred(x,y);
+  }
+  if(S.cheese.length > 900) S.cheese.splice(0, 60);
+  snd.shake();
+  render();
+}
+$('#cheeseLots').addEventListener('click', function(){
+  var ri = innerR() - 14;
+  for(var i=0;i<170;i++){
+    var a = Math.random()*Math.PI*2, rr = Math.sqrt(Math.random())*ri;
+    pushShred(CX+Math.cos(a)*rr, CY+Math.sin(a)*rr);
+  }
+  snd.shake(); render();
+  toast('So cheesy! 🧀');
+});
+$('#cheeseClear').addEventListener('click', function(){ S.cheese = []; snd.blip(); render(); });
+$('#cheeseNext').addEventListener('click', function(){ snd.pop(); show('toppings'); });
+
+/* ---------- toppings screen ---------- */
+var curTopping = 'pineapple', topSeed = 1, batch = 0;
+function buildTopChips(){
+  var chips = $('#topChips');
+  TOPPINGS.forEach(function(t){
+    var b = document.createElement('button');
+    b.className = 'chip';
+    b.innerHTML = '<span class="big">' + t.emoji + '</span><span>' + t.label + '</span>';
+    b.setAttribute('data-k', t.k);
+    b.addEventListener('click', function(){
+      curTopping = t.k; snd.blip(); selChips('#topChips', t.k);
+      $('#topSub').textContent = t.label + ' — now tap your pizza!';
+    });
+    chips.appendChild(b);
+  });
+  selChips('#topChips', curTopping);
+}
+function addToppingAt(p){
+  if(distC(p) > innerR() - 24){ return; }
+  var n = curTopping === 'corn' || curTopping === 'bean' ? 3 : (curTopping === 'basil' ? 1 : 2);
+  for(var i=0;i<n;i++){
+    var a = Math.random()*Math.PI*2, rr = i === 0 ? 0 : 20 + Math.random()*38;
+    var x = p.x + Math.cos(a)*rr, y = p.y + Math.sin(a)*rr;
+    if(Math.sqrt((x-CX)*(x-CX)+(y-CY)*(y-CY)) > innerR()-18) continue;
+    S.toppings.push({
+      k: curTopping, x:x, y:y,
+      rot: Math.random()*Math.PI*2,
+      s: 0.82 + Math.random()*0.36,
+      seed: topSeed++,
+      batch: batch
+    });
+  }
+  snd.plop();
+  render();
+}
+$('#undoTop').addEventListener('click', function(){
+  if(!S.toppings.length){ snd.blip(); return; }
+  var b = S.toppings[S.toppings.length-1].batch;
+  while(S.toppings.length && S.toppings[S.toppings.length-1].batch === b) S.toppings.pop();
+  snd.blip(); render();
+});
+$('#clearTops').addEventListener('click', function(){ S.toppings = []; snd.blip(); render(); });
+$('#topNext').addEventListener('click', function(){ snd.pop(); show('bake'); });
+
+/* ---------- bake screen ---------- */
+var baking = false, bakeRaf = null;
+function resetBake(){
+  baking = false;
+  if(bakeRaf) cancelAnimationFrame(bakeRaf);
+  $('#oven').classList.remove('hot');
+  $('#bakeBar').style.width = (S.bake*100/1.05) + '%';
+  if(S.bake > 0){
+    $('#bakeBtn').textContent = "😍 It's ready!";
+    $('#bakeSub').textContent = 'All baked!';
+  } else {
+    $('#bakeBtn').textContent = '🔥 Bake!';
+    $('#bakeSub').textContent = 'Press the button to bake';
+  }
+}
+function startBake(){
+  if(baking) return;
+  baking = true;
+  $('#oven').classList.add('hot');
+  $('#bakeSub').textContent = 'Sizzle sizzle... 🔥';
+  $('#bakeBtn').disabled = true;
+  snd.sizzle();
+  var sizzleTimer = setInterval(function(){ snd.sizzle(); }, 1400);
+  var t0 = performance.now(), dur = 6500;
+  function tick(now){
+    var p = clamp((now - t0)/dur, 0, 1);
+    S.bake = p * 1.05;
+    $('#bakeBar').style.width = (p*100) + '%';
+    render();
+    if(p < 1){ bakeRaf = requestAnimationFrame(tick); }
+    else {
+      clearInterval(sizzleTimer);
+      baking = false;
+      $('#bakeBtn').disabled = false;
+      $('#bakeBtn').textContent = "😍 It's ready!";
+      $('#bakeSub').textContent = 'Ding! Your pizza is baked!';
+      snd.ding();
+      bumpCount();
+    }
+  }
+  bakeRaf = requestAnimationFrame(tick);
+}
+$('#bakeBtn').addEventListener('click', function(){
+  if(S.bake > 0 && !baking){ snd.pop(); show('ready'); return; }
+  startBake();
+});
+function bumpCount(){
+  var n = Number(localStorage.getItem('pizza-count') || '0') + 1;
+  localStorage.setItem('pizza-count', String(n));
+}
+
+/* ---------- ready screen (slice + photo) ---------- */
+function addCut(ang){
+  var a = ((ang % Math.PI) + Math.PI) % Math.PI;
+  for(var i=0;i<S.cuts.length;i++){
+    var d = Math.abs(S.cuts[i] - a);
+    d = Math.min(d, Math.PI - d);
+    if(d < 0.18){ toast('Already cut there!'); return; }
+  }
+  if(S.cuts.length >= 8){ toast('That is plenty of slices! 🍕'); return; }
+  S.cuts.push(a);
+  snd.cut();
+  updateSliceHint();
+}
+function updateSliceHint(){
+  var n = S.cuts.length ? S.cuts.length*2 : 0;
+  $('#sliceHint').textContent = n ? (n + ' slices 🍕') : 'Not sliced yet — swipe across it!';
+}
+$('#slice8').addEventListener('click', function(){
+  S.cuts = [0, Math.PI/4, Math.PI/2, Math.PI*3/4];
+  snd.cut(); updateSliceHint(); render();
+});
+$('#undoCut').addEventListener('click', function(){
+  if(!S.cuts.length){ snd.blip(); return; }
+  S.cuts.pop(); snd.blip(); updateSliceHint(); render();
+});
+
+var idbPromise = null;
+function db(){
+  if(!idbPromise){
+    idbPromise = new Promise(function(res, rej){
+      var r = indexedDB.open('pizza-db', 1);
+      r.onupgradeneeded = function(){ r.result.createObjectStore('photos', { keyPath:'id' }); };
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error); };
+    });
+  }
+  return idbPromise;
+}
+function idbPut(o){
+  return db().then(function(d){
+    return new Promise(function(res, rej){
+      var tx = d.transaction('photos','readwrite');
+      tx.objectStore('photos').put(o);
+      tx.oncomplete = res;
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+function idbAll(){
+  return db().then(function(d){
+    return new Promise(function(res, rej){
+      var rq = d.transaction('photos').objectStore('photos').getAll();
+      rq.onsuccess = function(){ res(rq.result || []); };
+      rq.onerror = function(){ rej(rq.error); };
+    });
+  });
+}
+function idbDel(id){
+  return db().then(function(d){
+    return new Promise(function(res, rej){
+      var tx = d.transaction('photos','readwrite');
+      tx.objectStore('photos')['delete'](id);
+      tx.oncomplete = res;
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+function savePhoto(auto){
+  if(S.saved && auto) return Promise.resolve();
+  var c = document.createElement('canvas');
+  c.width = 1000; c.height = 1000;
+  var x = c.getContext('2d');
+  /* checked tablecloth */
+  x.fillStyle = '#f7e6cf'; x.fillRect(0,0,1000,1000);
+  x.fillStyle = 'rgba(217,68,54,.16)';
+  for(var i=0;i<10;i++) for(var j=0;j<10;j++){ if((i+j)%2===0) x.fillRect(i*100,j*100,100,100); }
+  /* wooden board */
+  x.fillStyle = '#e8d2b0';
+  x.beginPath(); x.arc(500,500,478,0,Math.PI*2); x.fill();
+  x.strokeStyle = '#cbaf87'; x.lineWidth = 12;
+  x.beginPath(); x.arc(500,500,472,0,Math.PI*2); x.stroke();
+  drawPizza(x);
+  return new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.86); }).then(function(blob){
+    if(!blob) throw new Error('no blob');
+    var ts = Date.now();
+    return idbPut({ id: ts, ts: ts, blob: blob });
+  }).then(function(){
+    S.saved = true;
+    if(!auto){ toast('Photo saved! 📸'); snd.pop(); }
+  })['catch'](function(){
+    if(!auto) toast('Oh no, could not save 😢');
+  });
+}
+$('#savePhotoBtn').addEventListener('click', function(){ savePhoto(false); });
+$('#eatBtn').addEventListener('click', function(){
+  snd.pop();
+  savePhoto(true);
+  show('eat');
+});
+
+/* ---------- eat screen ---------- */
+function eatAt(p){
+  if(!S.wedges) return;
+  var d = distC(p);
+  if(d > R){ snd.blip(); return; }
+  var a = Math.atan2(p.y-CY, p.x-CX);
+  if(a < 0) a += Math.PI*2;
+  for(var i=0;i<S.wedges.length;i++){
+    var w = S.wedges[i];
+    var aa = a;
+    if(aa < w.a0) aa += Math.PI*2;
+    if(aa >= w.a0 && aa < w.a1 && !w.eaten){
+      w.eaten = true;
+      snd.crunch();
+      crumbsAt(p.x, p.y);
+      render();
+      var left = 0;
+      for(var j=0;j<S.wedges.length;j++) if(!S.wedges[j].eaten) left++;
+      if(left === 0) setTimeout(function(){ finishEat(true); }, 450);
+      return;
+    }
+  }
+  snd.blip();
+}
+function crumbsAt(lx,ly){
+  var r = mainC.getBoundingClientRect();
+  var cx = r.left + lx/1000*r.width;
+  var cy = r.top + ly/1000*r.height;
+  for(var i=0;i<7;i++){
+    var s = document.createElement('span');
+    s.className = 'crumb';
+    s.style.left = (cx + Math.random()*30-15) + 'px';
+    s.style.top = (cy + Math.random()*20-10) + 'px';
+    s.style.background = ['#c9772f','#8a5a2b','#d9a05e','#c33a26'][i%4];
+    s.style.setProperty('--dx', (Math.random()*80-40) + 'px');
+    document.body.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); }, 850); })(s);
+  }
+}
+function pizzaName(){
+  var counts = {};
+  for(var i=0;i<S.toppings.length;i++) counts[S.toppings[i].k] = (counts[S.toppings[i].k]||0) + 1;
+  var keys = Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; });
+  function lab(k){ for(var i=0;i<TOPPINGS.length;i++) if(TOPPINGS[i].k === k) return TOPPINGS[i].label; return k; }
+  var suffix = ['Supreme','Special','Deluxe','Delight','Feast','Dream'][Math.floor(Math.random()*6)];
+  if(!keys.length) return S.cheese.length ? 'The Cheesy ' + suffix + ' 🧀' : 'The Plain & Perfect';
+  if(keys.length === 1) return 'The ' + lab(keys[0]) + ' ' + suffix;
+  return 'The ' + lab(keys[0]) + ' & ' + lab(keys[1]) + ' ' + suffix;
+}
+var finishing = false;
+function finishEat(ateAll){
+  if(finishing) return;
+  finishing = true;
+  snd.tada();
+  confetti(38);
+  $('#doneEmoji').textContent = ateAll ? '😋' : '🎉';
+  $('#doneTitle').textContent = ateAll ? 'You ate the WHOLE pizza!' : 'Yummy!';
+  $('#doneSub').textContent = ateAll ? 'Every single slice. Amazing!' : 'That was a great pizza!';
+  $('#pizzaName').textContent = pizzaName();
+  setTimeout(function(){ show('done'); finishing = false; }, 300);
+}
+$('#eatDone').addEventListener('click', function(){ finishEat(false); });
+$('#againBtn').addEventListener('click', function(){
+  snd.pop();
+  resetPizza();
+  show('dough');
+});
+$('#donePhotos').addEventListener('click', function(){ snd.blip(); show('gallery'); });
+
+/* ---------- gallery ---------- */
+var galUrls = [];
+function renderGallery(){
+  galUrls.forEach(function(u){ URL.revokeObjectURL(u); });
+  galUrls = [];
+  var grid = $('#galGrid');
+  grid.innerHTML = '';
+  idbAll().then(function(items){
+    items.sort(function(a,b){ return b.ts - a.ts; });
+    $('#galEmpty').hidden = items.length > 0;
+    items.forEach(function(it){
+      var url = URL.createObjectURL(it.blob);
+      galUrls.push(url);
+      var b = document.createElement('button');
+      b.className = 'ph';
+      var img = document.createElement('img');
+      img.src = url;
+      img.alt = 'Pizza photo';
+      var lab = document.createElement('span');
+      lab.textContent = new Date(it.ts).toLocaleDateString();
+      b.appendChild(img);
+      b.appendChild(lab);
+      b.addEventListener('click', function(){ openViewer(it, url); });
+      grid.appendChild(b);
+    });
+  })['catch'](function(){
+    $('#galEmpty').hidden = false;
+  });
+}
+var viewerItem = null, delArmed = false, delTimer = null;
+function openViewer(it, url){
+  viewerItem = it;
+  $('#viewerImg').src = url;
+  $('#viewerDate').textContent = new Date(it.ts).toLocaleDateString(undefined, { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  var d = new Date(it.ts);
+  var pad = function(n){ return (n<10?'0':'')+n; };
+  $('#viewerDl').href = url;
+  $('#viewerDl').setAttribute('download', 'pizza-' + d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + '.jpg');
+  resetDelBtn();
+  $('#viewerModal').classList.add('open');
+}
+function resetDelBtn(){
+  delArmed = false;
+  clearTimeout(delTimer);
+  $('#viewerDel').textContent = '🗑️ Delete';
+}
+$('#viewerDel').addEventListener('click', function(){
+  if(!delArmed){
+    delArmed = true;
+    $('#viewerDel').textContent = 'Tap again to delete!';
+    delTimer = setTimeout(resetDelBtn, 3000);
+    return;
+  }
+  idbDel(viewerItem.id).then(function(){
+    $('#viewerModal').classList.remove('open');
+    toast('Photo deleted');
+    renderGallery();
+  });
+});
+$('#viewerClose').addEventListener('click', function(){ $('#viewerModal').classList.remove('open'); });
+$('#iosClose').addEventListener('click', function(){ $('#iosModal').classList.remove('open'); });
+
+/* ---------- toast / confetti ---------- */
+var toastTimer = null;
+function toast(msg){
+  var t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+function confetti(n){
+  for(var i=0;i<n;i++){
+    var s = document.createElement('span');
+    s.className = 'confetti';
+    s.style.left = (Math.random()*100) + 'vw';
+    s.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    s.style.animationDelay = (Math.random()*0.5) + 's';
+    s.style.setProperty('--dx', (Math.random()*180-90) + 'px');
+    document.body.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); }, 3200); })(s);
+  }
+}
+function updateCountLine(){
+  var n = Number(localStorage.getItem('pizza-count') || '0');
+  $('#countLine').textContent = n > 0 ? ('You have baked ' + n + ' pizza' + (n===1?'':'s') + '! 🍕') : '';
+}
+
+/* ---------- install ---------- */
+var deferredPrompt = null;
+var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function isStandalone(){
+  return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+function updateInstallBtn(){
+  $('#installBtn').hidden = isStandalone() || !(deferredPrompt || isIOS);
+}
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  updateInstallBtn();
+});
+$('#installBtn').addEventListener('click', function(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; updateInstallBtn(); });
+  } else if(isIOS){
+    $('#iosModal').classList.add('open');
+  } else {
+    toast('Look for "Install app" in your browser menu');
+  }
+});
+window.addEventListener('appinstalled', function(){
+  deferredPrompt = null;
+  updateInstallBtn();
+  toast('Added to your phone! 🎉');
+});
+
+/* ---------- boot ---------- */
+buildSauceChips();
+buildCheeseChips();
+buildTopChips();
+if(navigator.storage && navigator.storage.persist){
+  navigator.storage.persist()['catch'](function(){});
+}
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js')['catch'](function(){});
+  });
+}
+document.addEventListener('pointerdown', function(){ ac(); }, { once:true });
+show('home');
+</script>
+</body>
+</html>

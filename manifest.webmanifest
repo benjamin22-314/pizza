@@ -1,0 +1,16 @@
+{
+  "name": "Pizza Party",
+  "short_name": "Pizza",
+  "description": "Stretch, sauce, cheese, top, bake, slice and eat your own vegan pizza!",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff4e3",
+  "theme_color": "#d94436",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
